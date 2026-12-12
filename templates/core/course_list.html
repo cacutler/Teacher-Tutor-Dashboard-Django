@@ -3,6 +3,9 @@
 {% block title %}Courses{% endblock %}
 {% block content %}
 <h2>Courses</h2>
+{% if user.is_staff %}
+<p><a class="button" href="{% url 'create_program' %}">Add program</a> <a class="button" href="{% url 'create_course' %}">Add class</a></p>
+{% endif %}
 {% for course in courses %}
 <div class="card">
     <h3><a href="{% url 'course_detail' course.pk %}">{{course.title}}</a></h3>

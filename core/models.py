@@ -77,6 +77,7 @@ class TutoringAppointment(models.Model):
         related_name="tutoring_appointments",
     )
     title = models.CharField(max_length=255)
+    scheduled_for = models.DateTimeField(null=True, blank=True)
     notes = models.TextField(blank=True)
     report = models.TextField(blank=True)
 

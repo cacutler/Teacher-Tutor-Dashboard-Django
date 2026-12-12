@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 from rest_framework import serializers
 from .models import Assignment, Course, Program, Submission, TutoringAppointment
 User = get_user_model()
@@ -34,8 +35,14 @@ class SubmissionSerializer(serializers.ModelSerializer):
 class TutoringAppointmentSerializer(serializers.ModelSerializer):
     tutor = MinimalUserSerializer(read_only=True)
     tutee = MinimalUserSerializer(read_only=True)
-    tutee_id = serializers.PrimaryKeyRelatedField(source="tutee", queryset=User.objects.all(), write_only=True)
+    tutor_id = serializers.PrimaryKeyRelatedField(
+        source="tutor",
+        queryset=User.objects.filter(
+            Q(is_staff=True) | Q(programs_taught__isnull=False), is_active=True
+        ).distinct(),
+        write_only=True,
+    )
     class Meta:
         model = TutoringAppointment
-        fields = ["id", "tutor", "tutee", "tutee_id", "course", "title", "notes", "report"]
-        read_only_fields = ["id", "tutor"]
+        fields = ["id", "tutor", "tutor_id", "tutee", "course", "title", "scheduled_for", "notes", "report"]
+        read_only_fields = ["id", "tutee"]

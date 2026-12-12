@@ -1,8 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
-from django.contrib.auth import login as auth_login
-from .forms import RegistrationForm
-from .models import Assignment, Course, Submission
+from .forms import AssignmentForm, CourseForm, ProgramForm, RegistrationForm, TutoringAppointmentForm
+from .models import Assignment, Course, Program, Submission, TutoringAppointment
 def register(request):
     if request.method == "POST":
         form = RegistrationForm(request.POST)
@@ -17,9 +16,14 @@ def register_done(request):
 @login_required
 def dashboard(request):
     user = request.user
+    programs = user.programs_taught.all()
+    assignments = Assignment.objects.select_related("course", "course__program")
+    if not user.is_superuser:
+        assignments = assignments.filter(course__program__teacher=user)
     context = {
-        "programs_taught": user.programs_taught.all() if hasattr(user, "programs_taught") else [],
-        "assignments_created": user.assignments_created.all() if hasattr(user, "assignments_created") else [],
+        "programs_taught": Program.objects.all() if user.is_superuser else programs,
+        "assignments_created": assignments,
+        "teacher_submissions": Submission.objects.select_related("assignment", "student").filter(assignment__course__program__teacher=user).order_by("-submitted_at") if not user.is_superuser else Submission.objects.select_related("assignment", "student").all().order_by("-submitted_at"),
         "my_submissions": user.submissions.select_related("assignment").all(),
         "tutoring_as_tutor": user.tutoring_as_tutor.select_related("tutee", "course").all(),
         "tutoring_as_tutee": user.tutoring_as_tutee.select_related("tutor", "course").all()
@@ -32,11 +36,69 @@ def course_list(request):
 @login_required
 def course_detail(request, pk):
     course = get_object_or_404(Course.objects.select_related("program", "program__teacher").prefetch_related("assignments"), pk=pk)
-    return render(request, "core/course_detail.html", {"course": course})
+    return render(request, "core/course_detail.html", {"course": course, "can_manage": request.user.is_superuser or course.teacher_id == request.user.id})
+
+
+@login_required
+def create_program(request):
+    if not request.user.is_superuser and not request.user.is_staff:
+        return redirect("dashboard")
+    form = ProgramForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        program = form.save(commit=False)
+        program.teacher = request.user
+        program.save()
+        return redirect("course_list")
+    return render(request, "core/form_page.html", {"form": form, "heading": "Create a program"})
+
+
+@login_required
+def create_course(request):
+    if not request.user.is_superuser and not request.user.is_staff:
+        return redirect("dashboard")
+    form = CourseForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("course_list")
+    return render(request, "core/form_page.html", {"form": form, "heading": "Create a class"})
+
+
+@login_required
+def create_assignment(request):
+    if not request.user.is_superuser and not request.user.is_staff:
+        return redirect("dashboard")
+    initial = {"course": request.GET.get("course")} if request.method == "GET" and request.GET.get("course") else None
+    form = AssignmentForm(request.POST or None, user=request.user, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        assignment = form.save(commit=False)
+        assignment.teacher = request.user
+        assignment.save()
+        return redirect("assignment_detail", pk=assignment.pk)
+    return render(request, "core/form_page.html", {"form": form, "heading": "Create an assignment"})
+
+
+@login_required
+def create_tutoring_appointment(request):
+    form = TutoringAppointmentForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
+        appointment = form.save(commit=False)
+        appointment.tutee = request.user
+        appointment.save()
+        return redirect("dashboard")
+    return render(request, "core/form_page.html", {"form": form, "heading": "Request tutoring"})
+
+
+@login_required
+def cancel_tutoring_appointment(request, pk):
+    if request.method == "POST":
+        appointment = get_object_or_404(TutoringAppointment, pk=pk)
+        if request.user.is_superuser or request.user.pk in (appointment.tutor_id, appointment.tutee_id):
+            appointment.delete()
+    return redirect("dashboard")
 @login_required
 def assignment_detail(request, pk):
     assignment = get_object_or_404(Assignment.objects.select_related("course", "teacher"), pk=pk)
-    is_teacher = assignment.teacher_id == request.user.id
+    is_teacher = request.user.is_superuser or request.user.is_staff or assignment.course.teacher_id == request.user.id
     my_submission = None
     if not is_teacher:
         my_submission = Submission.objects.filter(assignment=assignment, student=request.user).first()

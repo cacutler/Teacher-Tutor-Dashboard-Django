@@ -18,7 +18,7 @@ class CourseAdmin(admin.ModelAdmin):
 
 @admin.register(TutoringAppointment)
 class TutoringAppointmentAdmin(admin.ModelAdmin):
-    list_display = ("title", "tutor", "tutee", "course")
+    list_display = ("title", "scheduled_for", "tutor", "tutee", "course")
     search_fields = ("title",)
 
 

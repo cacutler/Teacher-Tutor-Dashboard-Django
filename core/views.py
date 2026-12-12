@@ -51,4 +51,4 @@ class TutoringAppointmentViewSet(viewsets.ModelViewSet):
             return qs
         return qs.filter(tutor=user) | qs.filter(tutee=user)
     def perform_create(self, serializer):
-        serializer.save(tutor=self.request.user)
+        serializer.save(tutee=self.request.user)

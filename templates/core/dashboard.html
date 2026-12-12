@@ -27,6 +27,22 @@
     </table>
 </div>
 {% endif %}
+{% if user.is_staff %}
+<div class="card">
+    <h3>Teaching tools</h3>
+    <p><a class="button" href="{% url 'create_program' %}">Add program</a> <a class="button" href="{% url 'create_course' %}">Add class</a> <a class="button" href="{% url 'create_assignment' %}">Add assignment</a></p>
+</div>
+{% endif %}
+{% if user.is_staff %}
+<div class="card">
+    <h3>Student submissions</h3>
+    {% if teacher_submissions %}
+    <table><tr><th>Assignment</th><th>Student</th><th>Submitted</th><th>File</th></tr>
+    {% for s in teacher_submissions %}<tr><td><a href="{% url 'assignment_detail' s.assignment.pk %}">{{ s.assignment.title }}</a></td><td>{{ s.student.username }}</td><td>{{ s.submitted_at }}</td><td><a href="{{ s.entry.url }}">Download</a></td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="muted">No student submissions yet.</p>{% endif %}
+</div>
+{% endif %}
 <div class="card">
     <h3>Your submissions</h3>
     {% if my_submissions %}
@@ -43,17 +59,16 @@
     <p class="muted" style="margin: 0.5rem 0;">No submissions yet.</p>
     {% endif %}
 </div>
-{% if tutoring_as_tutor or tutoring_as_tutee %}
 <div class="card">
-    <h3>Tutoring appointments</h3>
-    <ul>
-        {% for t in tutoring_as_tutor %}
-            <li>Tutoring {{t.tutee.username}} — {{t.title}}</li>
-        {% endfor %}
-        {% for t in tutoring_as_tutee %}
-            <li>Being tutored by {{t.tutor.username}} — {{t.title}}</li>
-        {% endfor %}
-    </ul>
+    <h3>Tutoring</h3>
+    <p><a class="button" href="{% url 'create_tutoring_appointment' %}">Request tutoring</a></p>
+    {% if tutoring_as_tutee %}<h4>Your requests</h4>
+    <table><tr><th>Topic</th><th>Tutor</th><th>Class</th><th>Scheduled</th><th>Notes</th><th></th></tr>
+    {% for t in tutoring_as_tutee %}<tr><td>{{ t.title }}</td><td>{{ t.tutor.get_full_name|default:t.tutor.username }}</td><td>{{ t.course.title|default:"—" }}</td><td>{{ t.scheduled_for|default:"—" }}</td><td>{{ t.notes|default:"—" }}</td><td><form method="post" action="{% url 'cancel_tutoring_appointment' t.pk %}" class="inline-form">{% csrf_token %}<button type="submit">Cancel</button></form></td></tr>{% endfor %}
+    </table>{% endif %}
+    {% if tutoring_as_tutor %}<h4>Requests to you</h4>
+    <table><tr><th>Student</th><th>Topic</th><th>Class</th><th>Scheduled</th><th>Notes</th><th></th></tr>
+    {% for t in tutoring_as_tutor %}<tr><td>{{ t.tutee.username }}</td><td>{{ t.title }}</td><td>{{ t.course.title|default:"—" }}</td><td>{{ t.scheduled_for|default:"—" }}</td><td>{{ t.notes|default:"—" }}</td><td><form method="post" action="{% url 'cancel_tutoring_appointment' t.pk %}" class="inline-form">{% csrf_token %}<button type="submit">Cancel</button></form></td></tr>{% endfor %}
+    </table>{% endif %}
 </div>
-{% endif %}
 {% endblock %}
