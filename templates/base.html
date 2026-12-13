@@ -17,9 +17,9 @@
         <div>
             {% if user.is_authenticated %}
                 <span class="muted" style="color:#cbd5e1;">{{user.username}}</span>{% comment %}Figure out how to show the user's first name or nickname (if that data logic gets added later){% endcomment %}
-                <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                <form action="{% url 'logout' %}" method="post" style="display: inline; border: none;">
                     {% csrf_token %}
-                    <button type="submit">Log out</button>
+                    <button type="submit">Log Out</button>
                 </form>
             {% else %}
                 <a href="{% url 'login' %}">Log in</a>

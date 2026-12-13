@@ -34,9 +34,6 @@ main {
     margin-bottom: 1rem;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
-.card h3 {
-    margin-top: 0;
-}
 a.button, button {
     background: #2563eb;
     color: white;
@@ -48,7 +45,8 @@ a.button, button {
     cursor: pointer;
 }
 .muted {
-    color: #6b7280; font-size: 0.9rem;
+    color: #6b7280;
+    font-size: 0.9rem;
 }
 table {
     width: 100%;
