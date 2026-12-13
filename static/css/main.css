@@ -81,11 +81,29 @@ form {
     margin: 1rem 0 0;
     background: transparent;
 }
-.editor-form label { display: block; margin-bottom: 0.4rem; color: #1a1a1a; }
-.editor-form input, .editor-form textarea, .editor-form select { width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 5px; }
-.editor-form textarea { min-height: 7rem; }
-.inline-form { display: inline; border: 0; width: auto; margin: 0; background: transparent; }
-.inline-form button { margin: 0; }
+.editor-form label {
+    display: block;
+    margin-bottom: 0.4rem;
+    color: #1a1a1a;
+}
+.editor-form input, .editor-form textarea, .editor-form select {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+.editor-form textarea {
+    min-height: 7rem;
+}
+.inline-form {
+    display: inline;
+    border: 0; width:
+    auto; margin: 0;
+    background: transparent;
+}
+.inline-form button {
+    margin: 0;
+}
 button {
     display: block;
     margin: 1rem auto;
