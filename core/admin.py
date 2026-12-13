@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Assignment, Course, Program, Submission, TutoringAppointment
+from .models import Assignment, Course, Program, Submission, TeachingResource, TutoringAppointment, Unit
 
 
 @admin.register(Program)
@@ -14,6 +14,19 @@ class CourseAdmin(admin.ModelAdmin):
     list_display = ("title", "program", "teacher", "subject")
     search_fields = ("title", "subject")
     filter_horizontal = ("prerequisites",)
+
+
+@admin.register(Unit)
+class UnitAdmin(admin.ModelAdmin):
+    list_display = ("title", "course", "order")
+    list_filter = ("course",)
+    search_fields = ("title",)
+
+
+@admin.register(TeachingResource)
+class TeachingResourceAdmin(admin.ModelAdmin):
+    list_display = ("title", "unit", "url")
+    search_fields = ("title",)
 
 
 @admin.register(TutoringAppointment)

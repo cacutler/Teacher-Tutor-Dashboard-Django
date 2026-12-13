@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
-from .forms import AssignmentForm, CourseForm, ProgramForm, RegistrationForm, TutoringAppointmentForm
-from .models import Assignment, Course, Program, Submission, TutoringAppointment
+from .forms import AssignmentForm, CourseForm, ProgramForm, RegistrationForm, TeachingResourceForm, TutoringAppointmentForm, UnitForm
+from .models import Assignment, Course, Program, Submission, TeachingResource, TutoringAppointment, Unit
 def register(request):
     if request.method == "POST":
         form = RegistrationForm(request.POST)
@@ -35,8 +35,36 @@ def course_list(request):
     return render(request, "core/course_list.html", {"courses": courses})
 @login_required
 def course_detail(request, pk):
-    course = get_object_or_404(Course.objects.select_related("program", "program__teacher").prefetch_related("assignments"), pk=pk)
+    course = get_object_or_404(Course.objects.select_related("program", "program__teacher").prefetch_related("assignments", "units__resources"), pk=pk)
     return render(request, "core/course_detail.html", {"course": course, "can_manage": request.user.is_superuser or course.teacher_id == request.user.id})
+
+
+@login_required
+def create_unit(request, course_pk):
+    course = get_object_or_404(Course.objects.select_related("program"), pk=course_pk)
+    if not (request.user.is_superuser or request.user.is_staff or course.teacher_id == request.user.id):
+        return redirect("course_detail", pk=course.pk)
+    form = UnitForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        unit = form.save(commit=False)
+        unit.course = course
+        unit.save()
+        return redirect("course_detail", pk=course.pk)
+    return render(request, "core/form_page.html", {"form": form, "heading": f"Add unit to {course.title}"})
+
+
+@login_required
+def create_teaching_resource(request, unit_pk):
+    unit = get_object_or_404(Unit.objects.select_related("course", "course__program"), pk=unit_pk)
+    if not (request.user.is_superuser or request.user.is_staff or unit.course.teacher_id == request.user.id):
+        return redirect("course_detail", pk=unit.course_id)
+    form = TeachingResourceForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        resource = form.save(commit=False)
+        resource.unit = unit
+        resource.save()
+        return redirect("course_detail", pk=unit.course_id)
+    return render(request, "core/form_page.html", {"form": form, "heading": f"Add resource to {unit.title}"})
 
 
 @login_required

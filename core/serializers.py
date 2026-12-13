@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from rest_framework import serializers
-from .models import Assignment, Course, Program, Submission, TutoringAppointment
+from .models import Assignment, Course, Program, Submission, TeachingResource, TutoringAppointment, Unit
 User = get_user_model()
 class MinimalUserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -19,6 +19,14 @@ class CourseSerializer(serializers.ModelSerializer):
     class Meta:
         model = Course
         fields = ["id", "program", "program_title", "teacher", "title", "subject", "description", "prerequisites"]
+class TeachingResourceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TeachingResource
+        fields = ["id", "unit", "title", "description", "url"]
+class UnitSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Unit
+        fields = ["id", "course", "title", "description", "order"]
 class AssignmentSerializer(serializers.ModelSerializer):
     teacher = MinimalUserSerializer(read_only=True)
     course_title = serializers.CharField(source="course.title", read_only=True)

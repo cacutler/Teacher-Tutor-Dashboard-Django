@@ -6,6 +6,23 @@
 <p class="muted">{{course.program.title}} · taught by {{course.teacher.username}}</p>
 <p>{{course.description}}</p>
 <div class="card">
+    <h3>Units</h3>
+    {% if can_manage %}<p><a class="button" href="{% url 'create_unit' course.pk %}">Add unit</a></p>{% endif %}
+    {% for unit in course.units.all %}
+    <section class="unit">
+        <h4>{{ unit.order }}. {{ unit.title }}</h4>
+        {% if unit.description %}<p>{{ unit.description }}</p>{% endif %}
+        <h5>Teaching resources</h5>
+        <ul>
+            {% for resource in unit.resources.all %}
+            <li>{% if resource.url %}<a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a>{% else %}{{ resource.title }}{% endif %}{% if resource.description %} — {{ resource.description }}{% endif %}</li>
+            {% empty %}<li class="muted">No resources added.</li>{% endfor %}
+        </ul>
+        {% if can_manage %}<p><a href="{% url 'create_teaching_resource' unit.pk %}">Add teaching resource</a></p>{% endif %}
+    </section>
+    {% empty %}<p class="muted">No units yet.</p>{% endfor %}
+</div>
+<div class="card">
     <h3>Assignments</h3>
     {% if can_manage %}<p><a class="button" href="{% url 'create_assignment' %}?course={{ course.pk }}">Add assignment</a></p>{% endif %}
     {% for a in course.assignments.all %}

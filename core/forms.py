@@ -3,7 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.db.models import Q
 
-from .models import Assignment, Course, Program, TutoringAppointment
+from .models import Assignment, Course, Program, TeachingResource, TutoringAppointment, Unit
 
 User = get_user_model()
 
@@ -45,6 +45,18 @@ class AssignmentForm(forms.ModelForm):
         if not user.is_superuser:
             qs = qs.filter(program__teacher=user)
         self.fields["course"].queryset = qs.order_by("title")
+
+
+class UnitForm(forms.ModelForm):
+    class Meta:
+        model = Unit
+        fields = ("title", "description", "order")
+
+
+class TeachingResourceForm(forms.ModelForm):
+    class Meta:
+        model = TeachingResource
+        fields = ("title", "description", "url")
 
 
 class TutoringAppointmentForm(forms.ModelForm):

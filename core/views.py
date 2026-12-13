@@ -1,7 +1,7 @@
 from rest_framework import permissions, viewsets
 from rest_framework.exceptions import PermissionDenied
-from .models import Assignment, Course, Program, Submission, TutoringAppointment
-from .serializers import AssignmentSerializer, CourseSerializer, ProgramSerializer, SubmissionSerializer, TutoringAppointmentSerializer
+from .models import Assignment, Course, Program, Submission, TeachingResource, TutoringAppointment, Unit
+from .serializers import AssignmentSerializer, CourseSerializer, ProgramSerializer, SubmissionSerializer, TeachingResourceSerializer, TutoringAppointmentSerializer, UnitSerializer
 class IsTeacherOrReadOnly(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         if request.method in permissions.SAFE_METHODS:
@@ -23,6 +23,24 @@ class CourseViewSet(viewsets.ModelViewSet):
         program = serializer.validated_data["program"]
         if not self.request.user.is_staff and program.teacher_id != self.request.user.id:
             raise PermissionDenied("You don't teach this program.")
+        serializer.save()
+class UnitViewSet(viewsets.ModelViewSet):
+    queryset = Unit.objects.select_related("course", "course__program").order_by("course__title", "order")
+    serializer_class = UnitSerializer
+    permission_classes = [permissions.IsAuthenticated, IsTeacherOrReadOnly]
+    def perform_create(self, serializer):
+        course = serializer.validated_data["course"]
+        if not self.request.user.is_staff and course.teacher_id != self.request.user.id:
+            raise PermissionDenied("You don't teach this course.")
+        serializer.save()
+class TeachingResourceViewSet(viewsets.ModelViewSet):
+    queryset = TeachingResource.objects.select_related("unit", "unit__course", "unit__course__program").order_by("title")
+    serializer_class = TeachingResourceSerializer
+    permission_classes = [permissions.IsAuthenticated, IsTeacherOrReadOnly]
+    def perform_create(self, serializer):
+        unit = serializer.validated_data["unit"]
+        if not self.request.user.is_staff and unit.course.teacher_id != self.request.user.id:
+            raise PermissionDenied("You don't teach this course.")
         serializer.save()
 class AssignmentViewSet(viewsets.ModelViewSet):
     queryset = Assignment.objects.select_related("teacher", "course").order_by("title")

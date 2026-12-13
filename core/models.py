@@ -57,6 +57,39 @@ class Course(models.Model):
         return self.title
 
 
+class Unit(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="units")
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    order = models.PositiveIntegerField(default=1, help_text="Display order within the course.")
+
+    class Meta:
+        ordering = ("order", "title")
+
+    def __str__(self):
+        return f"{self.course}: {self.title}"
+
+    @property
+    def teacher(self):
+        return self.course.teacher
+
+
+class TeachingResource(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    unit = models.ForeignKey(Unit, on_delete=models.CASCADE, related_name="resources")
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True)
+    url = models.URLField(max_length=2000, blank=True, help_text="Optional link to a reading, video, or other resource.")
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def teacher(self):
+        return self.unit.teacher
+
+
 class TutoringAppointment(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     tutor = models.ForeignKey(
